@@ -1,38 +1,52 @@
-// Required Modules
+
 const express = require('express');
 const http = require('http');
-const socketIO = require('socket.io');
+const { Server } = require('socket.io');
 
-// App Initialization
 const app = express();
 const server = http.createServer(app);
-const io = socketIO(server);
 
-// Routes
+// Socket.IO configuration
+const io = new Server(server, {
+    cors: {
+        origin: [
+            "https://imranratul13-byte.github.io",
+            "http://localhost:3000"
+        ],
+        methods: ["GET", "POST"]
+    }
+});
+
+// Health check
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/public/signup.html');
+    res.json({
+        status: "Online",
+        message: "Real-Time Chat Server is running!"
+    });
 });
 
-app.get('/index', (req, res) => {
-    res.sendFile(__dirname + '/public/index.html');
-});
-
-// Socket.IO Handling
+// Chat connection
 io.on('connection', (socket) => {
-    console.log('🟢 A user connected');
+    console.log('User connected:', socket.id);
 
     socket.on('chat message', (msg) => {
-        console.log('💬 Message received: ' + msg);
-        io.emit('chat message', msg); // Broadcast to all clients
+        if (typeof msg !== 'string') return;
+
+        const cleanMessage = msg.trim().slice(0, 1000);
+
+        if (cleanMessage) {
+            io.emit('chat message', cleanMessage);
+        }
     });
 
     socket.on('disconnect', () => {
-        console.log('🔴 A user disconnected');
+        console.log('User disconnected:', socket.id);
     });
 });
 
-// Start Server
-const PORT = 3000;
-server.listen(PORT, () => {
-    console.log(`🚀 Server is running on http://localhost:${PORT}`);
+// Start server
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
 });
