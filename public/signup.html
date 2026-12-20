@@ -206,12 +206,22 @@ form button:active {
     <link rel="shortcut icon" href="">
     <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script>
-        $(function () {
-            $('#btnSignUp').click(function(){
-              sessionStorage.setItem('userid', $('#txtUser').val());
-              window.location.replace("http://localhost:3000/index");
-            });
-        });
+   $(function () {
+    $('#btnSignUp').click(function () {
+
+        const username = $('#txtUser').val().trim();
+
+        if (!username) {
+            alert("Please enter your name!");
+            return;
+        }
+
+        sessionStorage.setItem('userid', username);
+
+        window.location.href =
+        "https://imranratul13-byte.github.io/Real-Time-Chat-App/public/index.html";
+    });
+});
     </script>
 </head>
 <body>
